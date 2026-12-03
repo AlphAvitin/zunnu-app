@@ -496,6 +496,7 @@ button,input,textarea,select{font:inherit}
 /* ===== Chats redesign ===== */
 .chat-sec-head{display:flex;align-items:center;gap:8px;margin:20px 0 10px}
 .chat-sec-head h2{font-size:15px;font-weight:900;margin:0}
+.chat-list-new{margin-left:auto;flex:none;white-space:nowrap;min-height:44px}
 .sugg-scroll{display:flex;gap:10px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .sugg-scroll::-webkit-scrollbar{display:none}
 .sugg-card{min-width:208px;max-width:230px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;flex-shrink:0;box-shadow:0 3px 10px rgba(0,0,0,.05)}
@@ -3701,12 +3702,11 @@ async function renderChats(){
   const secAlert=`<div class="sec-alert">${ic('alert','var(--orange)')}<div><b>Seguranca em primeiro lugar</b><span>Nunca compartilhe dados sensiveis. Prefira marcar encontros em locais publicos e movimentados.</span></div></div>`;
   screen.innerHTML=header('Chats','Suas conversas')+`<div class="content" style="padding-top:0">
     ${sugSection}
-    <div class="chat-sec-head"><h2>Conversas</h2><span class="small">${chatList.length} ativa(s)</span></div>
+    <div class="chat-sec-head"><h2>Conversas</h2><span class="small">${chatList.length} ativa(s)</span><button type="button" class="btn chat-list-new" onclick="openNewChat()">Novo chat</button></div>
     ${emptyBox}
     ${listCards}
     ${secAlert}
-  </div>
-  <button class="fab" onclick="openNewChat()" aria-label="Novo chat">${ic('chat')}</button>`;
+  </div>`;
 }
 function openMarketplace(){
   if(currentUser&&currentUser.is_seller){setTab('loja');return;}
