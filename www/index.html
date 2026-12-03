@@ -106,13 +106,25 @@ button,input,textarea,select{font:inherit}
 @keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
 .skeleton{background:linear-gradient(90deg,var(--line) 25%,var(--bg) 50%,var(--line) 75%);background-size:400px 100%;animation:shimmer 1.5s infinite;border-radius:10px;height:50px;margin-bottom:8px}
 
-.chat-window{display:flex;flex-direction:column;height:calc(100vh - 160px)}
-.chat-messages{flex:1;overflow-y:auto;padding:8px 0}
-.chat-bubble{max-width:75%;padding:8px 12px;border-radius:14px;margin-bottom:6px;font-size:12px;line-height:1.4}
+.chat-layer.modal-bg{top:var(--chat-top,0px);bottom:auto;height:var(--chat-height,100vh);align-items:stretch;z-index:61}
+@supports(height:100dvh){.chat-layer.modal-bg{height:var(--chat-height,100dvh)}}
+.chat-dialog.modal{height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column;overflow:hidden;animation:none;padding:10px 14px max(6px,env(safe-area-inset-bottom))}
+.chat-dialog .modal-head{flex:none;margin-bottom:4px}
+.chat-dialog .close{width:44px;height:44px}
+.chat-window{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+.chat-messages{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0}
+.chat-bubble{width:fit-content;max-width:75%;overflow-wrap:anywhere;padding:8px 12px;border-radius:14px;margin-bottom:6px;font-size:13px;line-height:1.4}
+.chat-time{font-size:10px;margin-top:3px;opacity:.83}
+.chat-tools{display:flex;gap:4px;padding:1px 0;flex:none}
+.chat-tool{border:0;background:none;color:var(--ink);min-width:44px;min-height:44px;border-radius:8px;font-size:20px;cursor:pointer}
+.chat-emoji-panel{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:2px;max-height:min(32vh,150px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px}
+.chat-emoji-panel[hidden]{display:none}
+.chat-emoji-panel button{min-height:44px;border:none;background:transparent;border-radius:6px;font-size:22px;cursor:pointer}
+.chat-input .btn{min-height:44px;flex:none}
 .chat-bubble.sent{background:var(--green);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
 .chat-bubble.received{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
-.chat-input{display:flex;gap:6px;padding:8px 0}
-.chat-input input{flex:1;border:1px solid var(--line);border-radius:16px;padding:8px 12px;font-size:12px;background:var(--card);color:var(--ink)}
+.chat-input{display:flex;gap:6px;padding:3px 0 0;flex:none;margin:0}
+.chat-input input{flex:1;min-width:0;border:1px solid var(--line);border-radius:16px;padding:8px 12px;min-height:44px;font-size:16px;background:var(--card);color:var(--ink)}
 
 .emoji-picker{display:flex;flex-wrap:wrap;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
 .emoji-picker button{border:none;background:none;font-size:16px;cursor:pointer;padding:3px;border-radius:4px}.emoji-picker button:hover{background:var(--greenSoft)}
@@ -845,6 +857,8 @@ function goBackScreen(){
 function minimizeApp(){try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App&&window.Capacitor.Plugins.App.minimizeApp){window.Capacitor.Plugins.App.minimizeApp();return;}}catch(e){}if(navigator.app&&navigator.app.exitApp)navigator.app.exitApp();}
 function handleBackButton(){
   const modal=document.getElementById('modal-root');
+  const emojis=modal?.querySelector('#stickerPicker');
+  if(emojis&&!emojis.hidden){showChatEmojiPanel(false);document.getElementById('chatEmojiToggle')?.focus();return;}
   if(modal&&modal.style.display!=='none'){closeModal();return;}
   if(document.getElementById('storyViewer')){closeStory();return;}
   if(backStack.length){const expr=backStack.pop();runBackExpr(expr);return;}
@@ -1064,7 +1078,7 @@ instagram:'M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0
 whatsapp:'M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3ZM8.7 7.6c.3-.7.3-.7.6-.7l1.5.1c.2 0 .4.2.5.5.2.5.6 1.7.6 1.8 0 .1 0 .3-.2.5l-.6.7c-.2.2-.3.3-.1.6.2.5.9 1.6 1.9 2.3 1.4 1 1.6 1.1 1.9 1.1.3 0 .5-.2.8-.7.3-.5.7-1 .9-1 .2-.1.4-.2.6 0l1.6.8c.3.2.5.3.5.5 0 .5-.9 2-1.7 2.2-.5.2-1 .2-1.8-.1-1-.4-2.2-1.2-3.4-2.4-1.7-1.6-2.6-3-2.8-3.5-.2-.4 0-.7.2-.9l.6-.6c.2-.3.3-.5.1-.8-.2-.4-.5-1.1-.7-1.5-.2-.5-.4-.5-.7-.5l-.8-.1c-.5-.1-.6-.1-.9.3Z',
 edit:'M4 20l4-1 10-10a2.5 2.5 0 0 0-3.5-3.5L5 15.5 4 20ZM13.5 6.5l3 3'
 };
-function ic(n,c){const p=ICONS[n];if(!p)return'';return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" xmlns="http://www.w3.org/2000/svg">'+p+'</svg>';}
+function ic(n,c){const p=ICONS[n];if(!p)return'';const shape=p.startsWith('<')?p:'<path d="'+p+'"></path>';return'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="'+(c||'currentColor')+'" xmlns="http://www.w3.org/2000/svg">'+shape+'</svg>';}
 
 function header(title,subtitle,action=''){
   let planTxt=currentUser?(currentUser.plan==='pro'?'PRO':currentUser.plan==='plus'||currentUser.plan==='tutor'?'TUTOR':'FREE'):'PLANOS';
@@ -3397,39 +3411,51 @@ function shortTime(ts){
 }
 
 let currentChatMatchId=null;
+function syncChatViewport(){
+  const layer=document.querySelector('.chat-layer');const viewport=window.visualViewport;
+  if(!layer||!viewport||viewport.height<1)return;
+  const list=layer.querySelector('#chatMessages');
+  const wasNearBottom=list&&list.scrollHeight-list.scrollTop-list.clientHeight<56;
+  layer.style.setProperty('--chat-height',Math.round(viewport.height)+'px');
+  layer.style.setProperty('--chat-top',Math.round(viewport.offsetTop)+'px');
+  if(wasNearBottom)list.scrollTop=list.scrollHeight;
+}
+window.visualViewport?.addEventListener('resize',syncChatViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',syncChatViewport,{passive:true});
 
 async function openChat(matchId,partnerName,partnerAvatar){
   currentChatMatchId=matchId;
   chatMatchId=matchId;
   const old=document.getElementById('modal-root');if(old)old.remove();
   const root=document.createElement('div');root.id='modal-root';
-  root.innerHTML=`<div class="modal-bg" style="height:100%;align-items:stretch" onclick="if(event.target===this)closeModal()"><div class="modal" style="border-radius:0;max-height:100%;height:100%;display:flex;flex-direction:column">
-    <div class="modal-head"><div style="display:flex;align-items:center;gap:8px"><button class="close" onclick="closeModal()">&#8592;</button><div><b>${esc(partnerName||'Chat')}</b><div id="chatLastSeen" class="small" style="color:var(--soft);font-weight:400"></div></div></div></div>
+  root.innerHTML=`<div class="modal-bg chat-layer" onclick="if(event.target===this)closeModal()"><div class="modal chat-dialog" role="dialog" aria-modal="true" aria-labelledby="chatPartnerName">
+    <div class="modal-head"><div style="display:flex;align-items:center;gap:8px"><button class="close" type="button" aria-label="Voltar para conversas" onclick="closeModal()">&#8592;</button><div><b id="chatPartnerName">${esc(partnerName||'Chat')}</b><div id="chatLastSeen" class="small" style="color:var(--soft);font-weight:400"></div></div></div></div>
     <div class="chat-window"><div class="chat-messages" id="chatMessages"></div>
     <div id="chatTyping" style="display:none;font-size:10px;color:var(--soft);padding:2px 8px">Digitando...</div>
-    <div id="stickerPicker" style="display:none;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:4px">
-      ${STICKERS.map(s=>`<button style="border:none;background:none;font-size:24px;cursor:pointer;padding:4px;border-radius:4px" onclick="sendSticker('${s.emoji}')">${s.emoji}</button>`).join('')}
+    <div class="chat-tools">
+      <button class="chat-tool" id="chatEmojiToggle" type="button" aria-label="Emojis" aria-controls="stickerPicker" aria-expanded="false" onclick="toggleStickerPicker()">&#128522;</button>
+      <button class="chat-tool" type="button" aria-label="Compartilhar localização atual" onclick="sendLocation()">&#128205;</button>
     </div>
-    <div style="display:flex;gap:4px;padding:4px 0">
-      <button style="border:none;background:none;font-size:18px;cursor:pointer" onclick="toggleStickerPicker()">&#127848;</button>
-      <button style="border:none;background:none;font-size:18px;cursor:pointer" onclick="sendLocation()">&#128205;</button>
+    <div class="chat-emoji-panel" id="stickerPicker" role="group" aria-label="Escolher emojis" hidden>
+      ${STICKERS.map(s=>`<button type="button" aria-label="Inserir ${esc(s.name||s.emoji)}" onclick="insertChatEmoji('${s.emoji}')">${esc(s.emoji)}</button>`).join('')}
     </div>
-    <div class="chat-input"><input id="chatInput" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendChatMsg();if(event.key)sendWS({type:'typing',matchId:${matchId}})"><button class="btn small-btn" onclick="sendChatMsg()">Enviar</button></div>
+    <form class="chat-input" onsubmit="event.preventDefault();sendChatMsg()"><input id="chatInput" aria-label="Mensagem" placeholder="Mensagem..." enterkeyhint="send" autocomplete="off" onfocus="showChatEmojiPanel(false)" oninput="sendWS({type:'typing',matchId:${matchId}})"><button class="btn small-btn" id="chatSend" type="submit">Enviar</button></form>
   </div></div>`;
   document.body.appendChild(root);
+  syncChatViewport();
   try{sendWS({type:'read',matchId});}catch(e){}
   await loadChatMessages();
-  const inputEl=document.getElementById('chatInput');if(inputEl)setTimeout(()=>{try{inputEl.focus();}catch(e){}},80);
 }
 
 async function loadChatMessages(){
-  if(!currentChatMatchId)return;
-  const el=document.getElementById('chatMessages');if(!el)return;
+  const matchId=currentChatMatchId;
+  const el=document.getElementById('chatMessages');if(!matchId||!el)return;
   try{
-    const messages=await api('/api/match/matches/'+currentChatMatchId+'/messages');
-    el.innerHTML=messages.map(m=>`<div class="chat-bubble ${m.sender_id===currentUser?.id?'sent':'received'}">${esc(m.text)}<div style="font-size:9px;margin-top:4px;opacity:.7">${formatDate(m.created_at)}</div></div>`).join('');
+    const messages=await api('/api/match/matches/'+matchId+'/messages');
+    if(matchId!==currentChatMatchId||el!==document.getElementById('chatMessages'))return;
+    el.innerHTML=messages.map(m=>`<div class="chat-bubble ${m.sender_id===currentUser?.id?'sent':'received'}"><span>${esc(m.text)}</span><div class="chat-time">${formatDate(m.created_at)}</div></div>`).join('');
     el.scrollTop=el.scrollHeight;
-    const mm=chatList.find(x=>x.id===currentChatMatchId);
+    const mm=chatList.find(x=>x.id===matchId);
     if(mm)mm.unread=0;
     refreshChatBadge();
   }catch(e){}
@@ -3437,12 +3463,19 @@ async function loadChatMessages(){
 
 async function sendChatMsg(){
   const input=document.getElementById('chatInput');
-  const text=input?.value.trim();if(!text||!currentChatMatchId)return;
-  input.value='';
-  const el=document.getElementById('chatMessages');
-  if(el){el.innerHTML+=`<div class="chat-bubble sent">${esc(text)}<div style="font-size:9px;margin-top:4px;opacity:.7">agora</div></div>`;el.scrollTop=el.scrollHeight;}
-  sendWS({type:'chat_message',matchId:currentChatMatchId,text});
-  try{await api('/api/match/matches/'+currentChatMatchId+'/messages',{method:'POST',body:JSON.stringify({text})});}catch(e){}
+  const button=document.getElementById('chatSend');
+  const draft=input?.value;const text=draft?.trim();const matchId=currentChatMatchId;
+  if(!text||!matchId||!button||button.disabled)return;
+  button.disabled=true;
+  try{
+    await api('/api/match/matches/'+matchId+'/messages',{method:'POST',body:JSON.stringify({text})});
+    if(input!==document.getElementById('chatInput')||matchId!==currentChatMatchId)return;
+    if(input.value===draft)input.value='';
+    showChatEmojiPanel(false);
+    await loadChatMessages();
+  }catch(e){
+    if(input===document.getElementById('chatInput'))showToast('Não foi possível enviar. Tente novamente.');
+  }finally{button.disabled=false;}
 }
 function viewStory(userId){
   const group=storiesData.find(s=>s.user_id===userId);
@@ -4058,10 +4091,10 @@ async function checkOnboarding(){
 }
 
 const STICKERS = [
-  {name:'Cachorro feliz', emoji:'&#128054;'}, {name:'Gato dormindo', emoji:'&#128564;'},
-  {name:'Pet comendo', emoji:'&#127836;'}, {name:'Osso', emoji:'&#128054;'},
-  {name:'Coracao', emoji:'&#128156;'}, {name:'Estrela', emoji:'&#11088;'},
-  {name:'Risada', emoji:'&#128514;'}, {name:'Fofura', emoji:'&#128522;'}
+  {name:'Cachorro feliz', emoji:'🐶'}, {name:'Gato', emoji:'🐱'},
+  {name:'Comida', emoji:'🍜'}, {name:'Osso', emoji:'🦴'},
+  {name:'Coração', emoji:'💜'}, {name:'Estrela', emoji:'⭐'},
+  {name:'Risada', emoji:'😂'}, {name:'Sorriso', emoji:'😊'}
 ];
 
 async function loadCart() {
@@ -4171,20 +4204,27 @@ async function requestFollow(userId) {
   try { await api('/api/social/follow/'+userId,{method:'POST'}); showToast('Solicitacao enviada!'); } catch(e) { alert(e.message); }
 }
 
-function toggleStickerPicker() {
-  const el = document.getElementById('stickerPicker');
-  if(!el) return;
-  el.style.display = el.style.display==='none'||el.style.display===''?'grid':'none';
+function showChatEmojiPanel(open){
+  const panel=document.getElementById('stickerPicker');
+  const toggle=document.getElementById('chatEmojiToggle');
+  if(!panel||!toggle)return;
+  panel.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+  if(open)document.getElementById('chatInput')?.blur();
+  const list=document.getElementById('chatMessages');
+  if(list)list.scrollTop=list.scrollHeight;
 }
-
-function sendSticker(emoji) {
-  if(!currentChatMatchId) return;
-  sendWS({type:'chat_message',matchId:currentChatMatchId,text:emoji});
-  api('/api/match/matches/'+currentChatMatchId+'/messages',{method:'POST',body:JSON.stringify({text:emoji})});
-  const el=document.getElementById('chatMessages');
-  if(el){el.innerHTML+=`<div class="chat-bubble sent" style="font-size:32px;padding:8px">${emoji}</div>`;el.scrollTop=el.scrollHeight;}
+function toggleStickerPicker(){
+  const panel=document.getElementById('stickerPicker');
+  if(panel)showChatEmojiPanel(panel.hidden);
 }
-
+function insertChatEmoji(emoji){
+  const input=document.getElementById('chatInput');
+  if(!input||!STICKERS.some(item=>item.emoji===emoji))return;
+  const from=input.selectionStart??input.value.length;
+  const to=input.selectionEnd??from;
+  input.setRangeText(emoji,from,to,'end');
+}
 function sendLocation() {
   if(!navigator.geolocation) { alert('Geolocalizacao nao disponivel'); return; }
   navigator.geolocation.getCurrentPosition(pos => {
